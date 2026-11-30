@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Ventes et concurrence, Côte d'Ivoire</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230064FE'/%3E%3Cpath d='M9 22V14M16 22V9M23 22v-5' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=20261130a">
+<link rel="stylesheet" href="assets/style.css?v=20261130j">
 </head>
 <body>
 <header class="top">
@@ -33,6 +33,7 @@
 </div>
 
 <main class="wrap">
+  <p class="banner" id="provenance" role="note">Exemple de tableau : les ventes, stocks et promoteurs sont des données d'illustration, remplacées par vos rapports terrain dès le démarrage. Prix concurrents : relevé Jumia du 30/11, non exhaustif.</p>
   <section class="todo" aria-labelledby="todo-h">
     <h2 id="todo-h"><svg class="ic"><use href="#i-flag"/></svg>Ce qu'il faut faire cette semaine</h2>
     <ol id="todo"></ol>
@@ -59,7 +60,7 @@
       <div class="chart" id="c-zone"></div>
     </article>
     <article class="card">
-      <header class="ch"><h3><svg class="ic"><use href="#i-truck"/></svg>Livré contre vendu</h3><p class="sub">Livraisons du distributeur aux points (sell-in) face aux ventes aux clients (sell-out), en unités.</p></header>
+      <header class="ch"><h3><svg class="ic"><use href="#i-truck"/></svg>Livré contre vendu</h3><p class="sub">Livraisons aux points et ventes déclarées par les promoteurs, en unités.</p></header>
       <div class="legend"><span><i style="background:#C9D3E3"></i>Livré aux points</span><span><i style="background:var(--b)"></i>Vendu aux clients</span></div>
       <div class="chart" id="c-sio"></div>
       <p class="note" id="n-sio"></p>
@@ -67,16 +68,17 @@
   </section>
 
   <article class="card">
-    <header class="ch"><h3><svg class="ic"><use href="#i-box"/></svg>Ruptures et jours de stock</h3><p class="sub">Part des rapports où le modèle manquait en rayon, et nombre de jours de vente que couvre le stock des points en fin de période.</p></header>
+    <header class="ch"><h3><svg class="ic"><use href="#i-box"/></svg>Ruptures et jours de stock</h3><p class="sub">Part des rapports où le modèle est déclaré manquant, et stock en rayon rapporté aux ventes de la dernière semaine.</p></header>
     <div class="tw"><table class="tb" id="t-stock"></table></div>
   </article>
 
   <article class="card">
-    <header class="ch"><h3><svg class="ic"><use href="#i-tag"/></svg>Écart de prix face à Samsung, Xiaomi et Honor</h3><p class="sub">Prix relevés en boutique par les promoteurs, sur la période et la zone choisies, comparés au prix public de nos modèles placés en face.</p></header>
+    <header class="ch"><h3><svg class="ic"><use href="#i-tag"/></svg>Prix face à la concurrence</h3><p class="sub" id="s-prix">Prix relevés en boutique par les promoteurs, sur la période et la zone choisies, comparés au prix public de nos modèles placés en face.</p></header>
     <div id="c-prix"></div>
     <div class="jumia">
       <h4><svg class="ic"><use href="#i-globe"/></svg>Prix en ligne sur Jumia Côte d'Ivoire</h4>
       <p class="sub" id="s-jumia"></p>
+      <p class="note" id="jumia-status">Relevé des pages catalogue jumia.ci du 30/11/2026 : prix d’annonces observés ce jour-là, non exhaustifs (vendeurs, variantes et promotions varient).</p>
       <div class="tw"><table class="tb" id="t-jumia"></table></div>
       <p class="note" id="n-jumia"></p>
     </div>
@@ -84,21 +86,21 @@
 
   <section class="grid2">
     <article class="card">
-      <header class="ch"><h3><svg class="ic"><use href="#i-rocket"/></svg>Lancement du SPARK 50</h3><p class="sub">Ventes par semaine avant et après la mise en rayon du 26/10 (semaine 44).</p></header>
+      <header class="ch"><h3><svg class="ic"><use href="#i-rocket"/></svg>Lancement du SPARK 50</h3><p class="sub">Ventes par semaine du SPARK 50 et des deux modèles qu'il côtoie, depuis début octobre.</p></header>
       <div class="legend" id="lg-lan"></div>
       <div class="chart" id="c-lan"></div>
       <div class="lan-k" id="k-lan"></div>
     </article>
     <article class="card">
-      <header class="ch"><h3><svg class="ic"><use href="#i-users"/></svg>Performance des promoteurs</h3><p class="sub" id="s-pro"></p></header>
-      <div class="seg" role="tablist" id="seg-pro"><button class="on" data-k="top" type="button">Les meilleurs</button><button data-k="bas" type="button">À accompagner</button></div>
+      <header class="ch"><h3><svg class="ic"><use href="#i-users"/></svg>Promoteurs</h3><p class="sub" id="s-pro"></p></header>
+      <div class="seg" role="tablist" id="seg-pro"><button class="on" data-k="top" type="button">Meilleurs</button><button data-k="bas" type="button">À accompagner</button></div>
       <div class="tw"><table class="tb tb-pro" id="t-pro"></table></div>
       <p class="note" id="n-pro"></p>
     </article>
   </section>
 
   <article class="card mail">
-    <header class="ch"><h3><svg class="ic"><use href="#i-mail"/></svg>Le point du lundi</h3><p class="sub">Aperçu de l'e-mail envoyé chaque lundi à 8 h à la direction commerciale, construit à partir des chiffres de la semaine écoulée.</p></header>
+    <header class="ch"><h3><svg class="ic"><use href="#i-mail"/></svg>E-mail du lundi</h3><p class="sub">Synthèse générée chaque lundi matin pour la direction commerciale et les chefs de secteur.</p></header>
     <div class="m-box" id="mail"></div>
   </article>
 
@@ -127,7 +129,7 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
-<script src="assets/data.js?v=20261130a"></script>
-<script src="assets/app.js?v=20261130a"></script>
+<script src="assets/data.js?v=20261130j"></script>
+<script src="assets/app.js?v=20261130j"></script>
 </body>
 </html>

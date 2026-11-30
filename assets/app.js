@@ -208,7 +208,7 @@ function actions(C) {
     const bySect = {}; S.pts.forEach(p => S.days.forEach(j => { const r = p.rp[j]; if (r && r.r.includes(c.i)) bySect[p.s] = (bySect[p.s] || 0) + 1; }));
     const top = Object.entries(bySect).sort((a, b) => b[1] - a[1])[0];
     const where = top && S.sects.length > 1 ? ` en priorité ${SECT[top[0]].n}` : '';
-    out.push({ t: `Réassortir le ${M[c.i].m} ${M[c.i].n}${where}`, d: `${n0(c.r)} rupture${c.r > 1 ? 's' : ''} signalée${c.r > 1 ? 's' : ''} sur la période et ${c.js.toFixed(1).replace('.', ',')} jours de stock en rayon. Livraison à caler avant jeudi${top && S.sects.length > 1 ? ', avec ' + SECT[top[0]].sup : ''}.` });
+    out.push({ t: `Réassortir le ${M[c.i].m} ${M[c.i].n}${where}`, d: `${n0(c.r)} rupture${c.r > 1 ? 's' : ''} signalée${c.r > 1 ? 's' : ''} sur la période et ${c.js.toFixed(1).replace('.', ',')} jours de stock en rayon. Livraison à caler avant jeudi.` });
   }
   // 2. prix concurrent : plus forte baisse de la dernière semaine, sinon plus grand écart
   const pr = CONC.map(c => {
@@ -223,8 +223,7 @@ function actions(C) {
   const pick = pr.filter(x => facing(x).length).sort((a, b) => (b.low - a.low) || (a.drop - b.drop))[0];
   if (pick) {
     const fi = facing(pick)[0], zm = pick.zmin;
-    out.push({ t: `Répondre au ${pick.c.m} ${pick.c.n} vu à ${fc(zm[1])}${S.f.z.startsWith('c:') ? '' : ' à ' + zm[0]}`,
-      d: `${pick.low > 0.02 ? pc(pick.low) + ' des relevés sont sous ' + fc(Math.round(pick.c.px * 0.95 / 500) * 500) + ' cette semaine. ' : ''}Face à lui, le ${M[fi].n} est à ${fc(M[fi].px)} : action prix ou bonus vendeur à proposer à la direction commerciale.` });
+    out.push({ t: `Surveiller le ${pick.c.m} ${pick.c.n} vu à ${fc(zm[1])}${S.f.z.startsWith('c:') ? '' : ' à ' + zm[0]}`, d: `Face à lui, le ${M[fi].n} est à ${fc(M[fi].px)} (prix ${M[fi].src === 'indicatif' ? 'indicatif' : 'sourcé'}) : réponse prix ou bonus vendeur à étudier avec la direction commerciale.` });
   }
   // 3. promoteurs peu réguliers
   const prs = {}; S.pts.forEach(p => { const o = prs[p.pr] = prs[p.pr] || { d: new Set(), s: p.s }; lw.forEach(j => { if (p.rp[j]) o.d.add(j); }); });
@@ -232,7 +231,7 @@ function actions(C) {
   if (weak.length) {
     const bs = {}; weak.forEach(([id, o]) => bs[o.s] = (bs[o.s] || 0) + 1);
     const t = Object.entries(bs).sort((a, b) => b[1] - a[1])[0];
-    out.push({ t: `Relancer ${weak.length} promoteur${weak.length > 1 ? 's' : ''} peu réguliers dans leurs rapports`, d: `Moins de 5 rapports sur 7 jours${S.sects.length > 1 ? `, dont ${t[1]} en secteur ${SECT[t[0]].n} (${SECT[t[0]].sup})` : ` (${SECT[t[0]].sup})`}. Sans rapport, les ruptures et les prix du point ne remontent pas.` });
+    out.push({ t: `Relancer ${weak.length} promoteur${weak.length > 1 ? 's' : ''} peu réguliers dans leurs rapports`, d: `Moins de 5 rapports sur 7 jours${S.sects.length > 1 ? `, dont ${t[1]} en secteur ${SECT[t[0]].n}` : ''}. Sans rapport, les ruptures et les prix du point ne remontent pas.` });
   } else {
     out.push({ t: 'Garder le rythme des rapports', d: 'Tous les promoteurs du périmètre ont envoyé au moins 5 rapports sur 7 jours.' });
   }
@@ -243,6 +242,7 @@ function actions(C) {
 let SEG_DAYS = 'jour', SEG_PRO = 'top';
 function render() {
   const C = compute(), S = C.S;
+  $('#s-prix').textContent = 'Prix relevés en boutique par les promoteurs sur la période et la zone choisies, face au prix public de nos modèles. Le statut de chaque prix est indiqué sur sa ligne.';
   const url = new URL(location.href); ['marque', 'zone', 'periode'].forEach(k => url.searchParams.delete(k));
   if (F.m) url.searchParams.set('marque', F.m); if (F.z) url.searchParams.set('zone', F.z); if (F.p !== 1) url.searchParams.set('periode', F.p);
   history.replaceState(null, '', url.pathname + url.search + url.hash);
@@ -290,18 +290,18 @@ function render() {
   // ventes par zone
   let zrows;
   if (!F.z || F.z.startsWith('g:')) {
-    zrows = S.sects.map(s => { const pts = S.pts.filter(p => p.s === s); let v = 0; pts.forEach(p => S.days.forEach(j => { const r = p.rp[j]; if (r) S.mods.forEach(i => v += r.v[i]); })); return { label: SECT[s].n, sub: SECT[s].sup, val: v, np: pts.length }; });
+    zrows = S.sects.map(s => { const pts = S.pts.filter(p => p.s === s); let v = 0; pts.forEach(p => S.days.forEach(j => { const r = p.rp[j]; if (r) S.mods.forEach(i => v += r.v[i]); })); return { label: SECT[s].n, sub: '', val: v, np: pts.length }; });
   } else {
     const zs = [...new Set(S.pts.map(p => p.z))];
     zrows = zs.map(z => { const pts = S.pts.filter(p => p.z === z); let v = 0; pts.forEach(p => S.days.forEach(j => { const r = p.rp[j]; if (r) S.mods.forEach(i => v += r.v[i]); })); return { label: z, sub: '', val: v, np: pts.length }; });
     if (zs.length === 1) { // une commune : détail par point de vente
-      zrows = S.pts.map(p => { let v = 0; S.days.forEach(j => { const r = p.rp[j]; if (r) S.mods.forEach(i => v += r.v[i]); }); return { label: p.n, sub: PROM[p.pr].n, val: v, np: 1 }; });
+      zrows = S.pts.map(p => { let v = 0; S.days.forEach(j => { const r = p.rp[j]; if (r) S.mods.forEach(i => v += r.v[i]); }); return { label: p.n, sub: 'Promoteur ' + p.pr.replace(/^PR0*/, ''), val: v, np: 1 }; });
     }
   }
   zrows.sort((a, b) => b.val - a.val);
   hbars($('#c-zone'), zrows.map(r => ({ label: r.label, sub: r.sub, val: r.val, color: F.m ? BC[F.m] : '#0064FE', extra: r.np > 1 ? `<small>${n0(r.val / r.np)} par point</small>` : '',
     tip: `<b>${esc(r.label)}</b><br>${n0(r.val)} unités${r.np > 1 ? `<br>${r.np} points de vente, ${n0(r.val / r.np)} unités par point` : ''}` })));
-  $('#s-zone').textContent = zrows.length && zrows[0].np === 1 && zrows.length === S.pts.length && F.z.startsWith('c:') ? `Unités vendues par point de vente à ${F.z.slice(2)}.` : `Unités vendues ${!F.z || F.z.startsWith('g:') ? 'par secteur commercial, avec son chef de secteur' : 'par commune'}, ${PER_TXT[F.p]}.`;
+  $('#s-zone').textContent = zrows.length && zrows[0].np === 1 && zrows.length === S.pts.length && F.z.startsWith('c:') ? `Unités vendues par point de vente à ${F.z.slice(2)}.` : `Unités vendues ${!F.z || F.z.startsWith('g:') ? 'par secteur commercial' : 'par commune'}, ${PER_TXT[F.p]}.`;
 
   // livré contre vendu
   const sioCats = F.m ? S.mods : BR.map(b => b);
@@ -335,8 +335,8 @@ function render() {
       <div class="pv">${n0(m)}<small> FCFA</small></div>
       <div class="tr">prix médian en boutique${Math.abs(tr) >= 0.005 ? `, <span class="${tr < 0 ? 'dn' : 'up'}">${sg(tr, 1)}</span> sur la période` : ', stable sur la période'}</div>
       ${spark(daily, tr < -0.005 ? '#D1342F' : '#8A909C')}
-      <ul>${face.length ? face.map(i => { const e = M[i].px / m - 1; return `<li><span><span class="dot" style="background:${BC[M[i].m]};margin-right:6px"></span>${esc(M[i].n)} ${fc(M[i].px)}</span><em class="${e > 0.15 ? 'dn' : e < -0.05 ? 'up' : ''}">${sg(e)}</em></li>`; }).join('') : '<li class="muted">Pas de modèle de la marque choisie en face.</li>'}</ul></div>`;
-  }).join('') + `</div><p class="note">Écart = notre prix public comparé au prix médian relevé en boutique. En rouge, nous sommes plus de 15 % au-dessus ; en vert, en dessous.</p>`;
+      <ul>${face.length ? face.map(i => { const e = M[i].px / m - 1; return `<li><span><span class="dot" style="background:${BC[M[i].m]};margin-right:6px"></span>${esc(M[i].n)} ${fc(M[i].px)}<small class="pst ${M[i].src === 'indicatif' ? 'ind' : 'src'}">${M[i].src === 'indicatif' ? 'indicatif' : 'sourcé'}</small></span><em class="${e > 0.15 ? 'dn' : e < -0.05 ? 'up' : ''}">${sg(e)}</em></li>`; }).join('') : '<li class="muted">Pas de modèle de la marque choisie en face.</li>'}</ul></div>`;
+  }).join('') + `</div><p class="note">Écart = notre prix public comparé au prix médian relevé en boutique. « Sourcé » : prix public relevé chez les revendeurs ou sur le site de la marque ; « indicatif » : prix à confirmer avec la grille en vigueur. En rouge, nous sommes plus de 15 % au-dessus ; en vert, en dessous.</p>`;
 
   // promoteurs
   const pm = {}; S.pts.forEach(p => { const o = pm[p.pr] = pm[p.pr] || { id: p.pr, s: p.s, z: p.z, v: 0, rep: new Set(), plv: 0, ph: 0, nr: 0, np: 0 }; o.np++;
@@ -346,9 +346,9 @@ function render() {
   pl.sort((a, b) => SEG_PRO === 'top' ? b.v - a.v : (a.score - b.score));
   $('#seg-pro').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === SEG_PRO));
   $('#t-pro').innerHTML = `<thead><tr><th>Promoteur</th><th class="r">Ventes</th><th class="r">vs moyenne</th><th class="r">Rapports</th><th class="r">Présentoir</th></tr></thead><tbody>` +
-    pl.slice(0, 8).map(o => `<tr><td class="nm"><b>${esc(PROM[o.id].n)}</b><span>${esc(o.z)}, ${esc(SECT[o.s].n)}${o.np > 1 ? ', ' + o.np + ' kiosques' : ''}</span></td><td class="r"><b>${n0(o.v)}</b></td><td class="r ${o.v >= avg ? 'up' : 'dn'}">${avg ? sg(o.v / avg - 1) : ''}</td><td class="r">${o.rep.size}/${S.days.length}</td><td class="r">${o.nr ? pc(o.plv / o.nr) : ''}</td></tr>`).join('') + '</tbody>';
+    pl.slice(0, 8).map((o, k) => `<tr><td class="nm"><b>Promoteur ${o.id.replace(/^PR0*/, '')}</b><span>${esc(o.z)}, ${esc(SECT[o.s].n)}${o.np > 1 ? ', ' + o.np + ' kiosques' : ''}</span></td><td class="r"><b>${n0(o.v)}</b></td><td class="r ${o.v >= avg ? 'up' : 'dn'}">${avg ? sg(o.v / avg - 1) : ''}</td><td class="r">${o.rep.size}/${S.days.length}</td><td class="r">${o.nr ? pc(o.plv / o.nr) : ''}</td></tr>`).join('') + '</tbody>';
   const totRep = reports(S, S.days);
-  $('#s-pro').textContent = `${pl.length} promoteurs sur le périmètre, ${n0(avg)} unités en moyenne chacun ; ${pc(totRep.n / (totRep.e || 1))} des rapports attendus reçus.`;
+  $('#s-pro').textContent = `${pl.length} promoteurs sur le périmètre, ${n0(avg)} unités en moyenne chacun ; ${pc(totRep.n / (totRep.e || 1))} des rapports attendus reçus. Promoteurs désignés par un numéro.`;
   const low = pl.filter(o => o.rr < 5 / 7).length;
   $('#n-pro').innerHTML = SEG_PRO === 'top' ? `Classés par unités vendues sur la période.` : `Classés par un score qui combine les ventes (70 %) et la régularité des rapports (30 %). ${low ? `<b>${low}</b> promoteur${low > 1 ? 's ont' : ' a'} envoyé moins de 5 rapports sur 7.` : ''}`;
 
@@ -365,7 +365,7 @@ function render() {
   // e-mail du lundi (semaine écoulée, toute la Côte d'Ivoire)
   renderMail();
 
-  $('#maj').textContent = `Rapports des promoteurs mis à jour le ${D.maj}`;
+  $('#maj').textContent = `Rapports des promoteurs au ${D.maj}`;
 }
 
 function renderMail() {
@@ -397,22 +397,22 @@ function renderMail() {
   </div>`;
 }
 
-function renderJumia() {
-  const rows = D.jumia.map(r => ({ ...r, c: 1 })).concat(D.jumia_t.map(r => ({ ...r, c: 0 }))).sort((a, b) => a.med - b.med);
-  const col = m => BC[m] || '#8A909C';
-  $('#t-jumia').innerHTML = `<thead><tr><th>Modèle</th><th>Version</th><th class="r">Annonces</th><th class="r">À partir de</th><th class="r">Prix médian</th><th></th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td><div class="mod"><span class="dot" style="background:${col(r.m)}"></span><b>${esc(r.m + ' ' + r.n)}</b></div></td><td class="muted">${esc(r.var || '')}</td><td class="r">${r.nb}</td><td class="r">${fc(r.min)}</td><td class="r"><b>${fc(r.med)}</b></td><td><a href="${esc(r.ex)}" target="_blank" rel="noopener">voir</a></td></tr>`).join('') + '</tbody>';
-  $('#s-jumia').textContent = `Relevé du ${D.jumia_date} sur jumia.ci, annonces neuves en stock, du moins cher au plus cher. Nos modèles sont dans la même liste pour comparer en ligne avec en ligne.`;
-  $('#n-jumia').innerHTML = `En ligne, les prix sont plus hauts qu'en boutique pour toutes les marques : le Galaxy A06 y part de ${fc(D.jumia.find(r => r.n === 'Galaxy A06').min)}, contre environ 60 000 F relevés en rayon. ${D.jumia_absents.length ? `<b>${esc(D.jumia_absents.join(' et '))}</b> ne sont plus proposés neufs sur Jumia ce jour-là : leurs successeurs (Redmi A7 et 15C, Play 20C et X5c) prennent leur place.` : ''} Source : pages catalogue de jumia.ci, consultées le ${D.jumia_date}, prix affichés offre Black Friday comprise.`;
-}
-
 function initSeg() {
   $('#seg-days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SEG_DAYS = b.dataset.k; render(); });
   $('#seg-pro').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SEG_PRO = b.dataset.k; render(); });
 }
+function renderJumia() {
+  const rows = D.jumia.map(r => ({ ...r, c: 1 })).concat(D.jumia_t.map(r => ({ ...r, c: 0 }))).filter(r => r.nb).sort((a, b) => a.med - b.med);
+  const col = m => BC[m] || '#8A909C';
+  $('#t-jumia').innerHTML = `<thead><tr><th>Modèle</th><th>Version</th><th class="r">Annonces</th><th class="r">À partir de</th><th class="r">Prix médian</th><th>Fiche</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td><div class="mod"><span class="dot" style="background:${col(r.m)}"></span><b>${esc(r.m + ' ' + r.n)}</b></div></td><td class="muted">${esc(r.var || '')}</td><td class="r">${r.nb}</td><td class="r">${fc(r.min)}</td><td class="r"><b>${fc(r.med)}</b></td><td>${r.ex ? `<a href="${esc(r.ex)}" target="_blank" rel="noopener">fiche produit</a>` : '—'}</td></tr>`).join('') + '</tbody>';
+  $('#s-jumia').textContent = `Relevé du ${D.jumia_date} sur jumia.ci, annonces neuves, du moins cher au plus cher. Nos modèles figurent dans la même liste pour comparer en ligne avec en ligne.`;
+  const a06 = D.jumia.find(r => r.n === 'Galaxy A06');
+  $('#n-jumia').textContent = `Prix d’annonces affichés le ${D.jumia_date}, offres du moment comprises${a06 ? ` ; le Galaxy A06 4/64 Go y part de ${fc(a06.min)}` : ''}. Les vendeurs et variantes changent d’un jour à l’autre.`;
+}
+
 function foot() {
-  const tot = sum(P.map(p => p.rp.filter(Boolean).length));
-  $('#foot').innerHTML = `Ventes, ruptures, présentoirs et prix en boutique : rapports quotidiens des promoteurs (${P.length} points de vente, ${D.promoteurs.length} promoteurs, ${n0(tot)} rapports du 16 au 29/11). Livraisons et stocks : bons de livraison du distributeur et inventaires de fin de semaine. Semaines 41 à 46 : historique des ventes par secteur. Prix publics de nos modèles : grille en vigueur au 16/11. Prix en ligne : relevé jumia.ci du ${D.jumia_date}.`;
+  $('#foot').innerHTML = `Ventes, ruptures, présentoirs, livraisons, stocks et promoteurs : données d'illustration, remplacées par les rapports terrain au démarrage. Prix publics de nos modèles : statut indiqué sur chaque ligne (sourcé ou indicatif). Prix en ligne : relevé jumia.ci du ${D.jumia_date}, non exhaustif.`;
 }
 
 initFilters(); initSeg(); renderJumia(); foot(); render();
